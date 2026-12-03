@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PB81 मदद</title>
+<style>
+:root{--bg:#f6f4ee;--ink:#14213d;--card:#fff;--acc:#e08a00;--line:#d9d4c5}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari","Noto Sans Gurmukhi",sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.5}
+header{position:sticky;top:0;background:var(--ink);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:19px;margin:0}
+.lang{background:var(--acc);color:#14213d;border:0;border-radius:20px;padding:8px 16px;font-size:16px;font-weight:700}
+main{padding:14px;max-width:560px;margin:auto}
+.q{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px;font-size:18px;color:var(--ink)}
+.q:active{border-color:var(--acc)}
+.hint{margin:4px 2px 14px;font-size:16px;opacity:.75}
+#detail{display:none}
+.back{background:none;border:0;font-size:17px;color:var(--ink);padding:8px 0;font-weight:700}
+h2{font-size:21px;margin:6px 0 12px}
+ol{padding-left:0;list-style:none;margin:0 0 16px}
+ol li{background:var(--card);border-left:6px solid var(--acc);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{flex:1;min-width:140px;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:14px;font-size:18px;font-weight:700}
+.go{background:var(--ink);color:#fff}
+.say{background:var(--acc);color:var(--ink)}
+.note{font-size:15px;opacity:.7;margin-top:12px}
+</style>
+</head>
+<body>
+<header><h1 id="ttl"></h1><button class="lang" id="lb"></button></header>
+<main>
+<div id="list"></div>
+<div id="detail">
+<button class="back" id="bk"></button>
+<h2 id="dt"></h2>
+<ol id="ds"></ol>
+<div class="row">
+<a class="btn go" id="go" href="#"></a>
+<button class="btn say" id="sp"></button>
+</div>
+<p class="note" id="nt"></p>
+</div>
+</main>
+<script>
+var lang="hi";
+var T={
+hi:{ttl:"मदद",hint:"आपको क्या करना है? दबाइए:",back:"← पीछे",go:"मुझे वहाँ ले चलो",say:"🔊 बोलकर बताओ",lb:"ਪੰਜਾਬੀ",note:"आवाज़ न आए तो ऊपर लिखे कदम पढ़ लीजिए।"},
+pa:{ttl:"ਮਦਦ",hint:"ਤੁਸੀਂ ਕੀ ਕਰਨਾ ਹੈ? ਦਬਾਓ:",back:"← ਪਿੱਛੇ",go:"ਮੈਨੂੰ ਉੱਥੇ ਲੈ ਚੱਲੋ",say:"🔊 ਬੋਲ ਕੇ ਦੱਸੋ",lb:"हिंदी",note:"ਆਵਾਜ਼ ਨਾ ਆਵੇ ਤਾਂ ਉੱਪਰ ਲਿਖੇ ਕਦਮ ਪੜ੍ਹ ਲਓ।"}
+};
+var Q=[
+{tab:"rch",
+ hi:["जियो/रिचार्ज किया, कितने का लिया, कितना प्रॉफ़िट","रिचार्ज टैब खोलिए।|ऑपरेटर चुनिए (जैसे जियो) और रिचार्ज की रक़म डालिए।|कमीशन % अपने आप प्रॉफ़िट निकालेगा। नक़द, UPI या उधार चुनकर सेव दबाइए।"],
+ pa:["ਜੀਓ/ਰੀਚਾਰਜ ਕੀਤਾ, ਕਿੰਨੇ ਦਾ ਲਿਆ, ਕਿੰਨਾ ਪ੍ਰਾਫ਼ਿਟ","ਰੀਚਾਰਜ ਟੈਬ ਖੋਲ੍ਹੋ।|ਆਪਰੇਟਰ ਚੁਣੋ (ਜਿਵੇਂ ਜੀਓ) ਤੇ ਰੀਚਾਰਜ ਦੀ ਰਕਮ ਪਾਓ।|ਕਮਿਸ਼ਨ % ਆਪਣੇ ਆਪ ਪ੍ਰਾਫ਼ਿਟ ਕੱਢੇਗਾ। ਨਕਦ, UPI ਜਾਂ ਉਧਾਰ ਚੁਣ ਕੇ ਸੇਵ ਦਬਾਓ।"]},
+{tab:"aaj",
+ hi:["आज का प्रॉफ़िट और लॉस कितना हुआ","नीचे के टैब में \"आज\" दबाइए।|ऊपर कुल नेट प्रॉफ़िट दिखेगा।|उसके नीचे बिक्री, ख़र्च और नुक़सान का हिसाब दिखेगा।"],
+ pa:["ਅੱਜ ਦਾ ਪ੍ਰਾਫ਼ਿਟ ਤੇ ਲਾਸ ਕਿੰਨਾ ਹੋਇਆ","ਹੇਠਲੇ ਟੈਬ ਵਿੱਚ \"ਅੱਜ\" ਦਬਾਓ।|ਉੱਪਰ ਕੁੱਲ ਨੈੱਟ ਪ੍ਰਾਫ਼ਿਟ ਦਿਸੇਗਾ।|ਉਸ ਦੇ ਹੇਠਾਂ ਵਿਕਰੀ, ਖ਼ਰਚ ਤੇ ਨੁਕਸਾਨ ਦਾ ਹਿਸਾਬ ਦਿਸੇਗਾ।"]},
+{tab:"rch",
+ hi:["रिचार्ज का रेट कहाँ भरूँ (150 में लाए, 250 में बेचा)","रिचार्ज टैब खोलिए।|\"लाए\" में 150 और \"बेचा\" में 250 लिखिए।|फ़र्क़ (100 रुपये) प्रॉफ़िट में अपने आप जुड़ जाएगा।"],
+ pa:["ਰੀਚਾਰਜ ਦਾ ਰੇਟ ਕਿੱਥੇ ਭਰਾਂ (150 ਵਿੱਚ ਲਿਆਂਦਾ, 250 ਵਿੱਚ ਵੇਚਿਆ)","ਰੀਚਾਰਜ ਟੈਬ ਖੋਲ੍ਹੋ।|\"ਲਿਆਂਦਾ\" ਵਿੱਚ 150 ਤੇ \"ਵੇਚਿਆ\" ਵਿੱਚ 250 ਲਿਖੋ।|ਫ਼ਰਕ (100 ਰੁਪਏ) ਪ੍ਰਾਫ਼ਿਟ ਵਿੱਚ ਆਪਣੇ ਆਪ ਜੁੜ ਜਾਵੇਗਾ।"]},
+{tab:"stk",
+ hi:["माल आया / माल बिका कैसे लिखूँ","माल टैब खोलिए।|नया सामान जोड़ने के लिए सामान का नाम और ख़रीद दाम लिखिए।|माल आया तो \"माल आया\" में गिनती डालिए, बिका तो \"बिका\" में लिखिए।|स्टॉक अपने आप कम-ज़्यादा हो जाएगा।"],
+ pa:["ਮਾਲ ਆਇਆ / ਮਾਲ ਵਿਕਿਆ ਕਿਵੇਂ ਲਿਖਾਂ","ਮਾਲ ਟੈਬ ਖੋਲ੍ਹੋ।|ਨਵਾਂ ਸਾਮਾਨ ਜੋੜਨ ਲਈ ਨਾਮ ਤੇ ਖ਼ਰੀਦ ਭਾਅ ਲਿਖੋ।|ਮਾਲ ਆਇਆ ਤਾਂ \"ਮਾਲ ਆਇਆ\" ਵਿੱਚ ਗਿਣਤੀ ਪਾਓ, ਵਿਕਿਆ ਤਾਂ \"ਵਿਕਿਆ\" ਵਿੱਚ ਲਿਖੋ।|ਸਟਾਕ ਆਪਣੇ ਆਪ ਘਟ-ਵਧ ਜਾਵੇਗਾ।"]},
+{tab:"udh",
+ hi:["उधार कैसे लिखूँ","उधार टैब खोलिए।|ग्राहक से लेना है तो ग्राहक वाला हिस्सा चुनिए, सप्लायर को देना है तो सप्लायर वाला।|नाम और रक़म लिखकर सेव दबाइए।|पैसे मिलें तो उसी नाम पर \"जमा\" लिखिए।"],
+ pa:["ਉਧਾਰ ਕਿਵੇਂ ਲਿਖਾਂ","ਉਧਾਰ ਟੈਬ ਖੋਲ੍ਹੋ।|ਗਾਹਕ ਤੋਂ ਲੈਣਾ ਹੈ ਤਾਂ ਗਾਹਕ ਵਾਲਾ ਹਿੱਸਾ ਚੁਣੋ, ਸਪਲਾਇਰ ਨੂੰ ਦੇਣਾ ਹੈ ਤਾਂ ਸਪਲਾਇਰ ਵਾਲਾ।|ਨਾਮ ਤੇ ਰਕਮ ਲਿਖ ਕੇ ਸੇਵ ਦਬਾਓ।|ਪੈਸੇ ਮਿਲਣ ਤਾਂ ਉਸੇ ਨਾਮ ਉੱਤੇ \"ਜਮ੍ਹਾਂ\" ਲਿਖੋ।"]},
+{tab:"reg",
+ hi:["डिस्प्ले, सर्विस, छूट कैसे लिखूँ","रजिस्टर टैब खोलिए।|डिस्प्ले बिका तो \"बेची\" में, सर्विस की कमाई \"सर्विस\" में लिखिए।|छूट दी हो तो \"छूट\" में, ख़र्च हुआ हो तो \"ख़र्च\" में लिखिए।|\"उस्ताद की कटौती\" हो तो वहाँ रक़म डालिए, ख़ाली रहे तो कुछ नहीं कटेगा।"],
+ pa:["ਡਿਸਪਲੇ, ਸਰਵਿਸ, ਛੋਟ ਕਿਵੇਂ ਲਿਖਾਂ","ਰਜਿਸਟਰ ਟੈਬ ਖੋਲ੍ਹੋ।|ਡਿਸਪਲੇ ਵਿਕੀ ਤਾਂ \"ਵੇਚੀ\" ਵਿੱਚ, ਸਰਵਿਸ ਦੀ ਕਮਾਈ \"ਸਰਵਿਸ\" ਵਿੱਚ ਲਿਖੋ।|ਛੋਟ ਦਿੱਤੀ ਹੋਵੇ ਤਾਂ \"ਛੋਟ\" ਵਿੱਚ, ਖ਼ਰਚ ਹੋਇਆ ਹੋਵੇ ਤਾਂ \"ਖ਼ਰਚ\" ਵਿੱਚ ਲਿਖੋ।|\"ਉਸਤਾਦ ਦੀ ਕਟੌਤੀ\" ਹੋਵੇ ਤਾਂ ਉੱਥੇ ਰਕਮ ਪਾਓ, ਖ਼ਾਲੀ ਰਹੇ ਤਾਂ ਕੁਝ ਨਹੀਂ ਕੱਟੇਗਾ।"]},
+{tab:"set",
+ hi:["बैकअप और भाषा कैसे बदलूँ","सेटिंग टैब खोलिए।|\"बैकअप\" दबाइए, फ़ाइल फ़ोन में सेव हो जाएगी।|भाषा बदलनी हो तो ऊपर हिंदी/ਪੰਜਾਬੀ बटन दबाइए।"],
+ pa:["ਬੈਕਅੱਪ ਤੇ ਭਾਸ਼ਾ ਕਿਵੇਂ ਬਦਲਾਂ","ਸੈਟਿੰਗ ਟੈਬ ਖੋਲ੍ਹੋ।|\"ਬੈਕਅੱਪ\" ਦਬਾਓ, ਫ਼ਾਈਲ ਫ਼ੋਨ ਵਿੱਚ ਸੇਵ ਹੋ ਜਾਵੇਗੀ।|ਭਾਸ਼ਾ ਬਦਲਣੀ ਹੋਵੇ ਤਾਂ ਉੱਪਰ ਹਿੰਦੀ/ਪੰਜਾਬੀ ਬਟਨ ਦਬਾਓ।"]}
+];
+var cur=null,$=function(i){return document.getElementById(i)};
+function render(){
+ var t=T[lang];document.documentElement.lang=lang;
+ $("ttl").textContent=t.ttl;$("lb").textContent=t.lb;
+ $("bk").textContent=t.back;$("go").textContent=t.go;$("sp").textContent=t.say;$("nt").textContent=t.note;
+ var h='<p class="hint">'+t.hint+'</p>';
+ Q.forEach(function(q,i){h+='<button class="q" data-i="'+i+'">'+q[lang][0]+'</button>'});
+ $("list").innerHTML=h;
+ document.querySelectorAll(".q").forEach(function(b){b.onclick=function(){open_(+b.dataset.i)}});
+ if(cur!==null)open_(cur);
+}
+function open_(i){
+ cur=i;var q=Q[i],d=q[lang];
+ $("dt").textContent=d[0];
+ $("ds").innerHTML=d[1].split("|").map(function(s){return"<li>"+s+"</li>"}).join("");
+ $("go").href="pb81.html?tab="+q.tab;
+ $("list").style.display="none";$("detail").style.display="block";scrollTo(0,0);
+}
+$("bk").onclick=function(){cur=null;speechSynthesis.cancel();$("detail").style.display="none";$("list").style.display="block"};
+$("lb").onclick=function(){lang=lang==="hi"?"pa":"hi";render()};
+$("sp").onclick=function(){
+ if(!window.speechSynthesis)return;
+ speechSynthesis.cancel();
+ var d=Q[cur][lang],u=new SpeechSynthesisUtterance(d[0]+". "+d[1].split("|").join(". "));
+ u.lang=lang==="hi"?"hi-IN":"pa-IN";u.rate=.9;speechSynthesis.speak(u);
+};
+render();
+</script>
+</body>
+</html>
